@@ -30,11 +30,11 @@ public class HibernateConfig {
     if (dbPassword == null) dbPassword = "root123";
 
     String url = String.format(
-      "jdbc:mysql://%s:%s/%s?useSSL=false&serverTimezone=America/Buenos_Aires&allowPublicKeyRetrieval=true",
-      dbHost,
-      dbPort,
-      dbName
-    );
+  "jdbc:mysql://%s:%s/%s?sslMode=REQUIRED&serverTimezone=America/Buenos_Aires&allowPublicKeyRetrieval=true",
+  dbHost,
+  dbPort,
+  dbName
+);
 
     dataSource.setUrl(url);
     dataSource.setUsername(dbUser);
