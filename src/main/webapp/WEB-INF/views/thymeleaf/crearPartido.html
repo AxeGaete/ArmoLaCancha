@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArmoLaCancha - Crear Partido</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Leaflet CSS -->
+    <link
+            rel="stylesheet"
+            href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #f4f7f6;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #17332b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* NAVBAR */
+        .navbar-ranking {
+            background-color: #003c2e;
+            padding: 12px 35px;
+        }
+
+        .marca {
+            color: white;
+            font-size: 25px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .marca span {
+            color: #50e3a4;
+        }
+
+        .nav-link {
+            color: white !important;
+            margin: 0 10px;
+            font-weight: 500;
+        }
+
+        .nav-link.active {
+            color: #ffe600 !important;
+            border-bottom: 3px solid #ffe600;
+        }
+
+        .boton-crear {
+            background-color: #ffe600;
+            color: #18352c;
+            font-weight: bold;
+            border-radius: 8px;
+            padding: 10px 20px;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+
+        .boton-crear:hover {
+            background-color: #f1d800;
+            color: #10261f;
+        }
+
+        /* HERO */
+        .hero-crear {
+            min-height: 200px;
+            padding: 40px 45px 55px;
+            color: white;
+            background: linear-gradient(
+                    90deg,
+                    rgba(0, 67, 50, 0.98),
+                    rgba(0, 67, 50, 0.85),
+                    rgba(0, 67, 50, 0.65)
+            );
+        }
+
+        .hero-crear small {
+            color: #67e6ad;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .hero-crear h1 {
+            font-size: 40px;
+            font-weight: 800;
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+
+        .hero-crear h1 span {
+            color: #61e7ae;
+        }
+
+        .hero-crear p {
+            font-size: 16px;
+            margin-bottom: 0;
+            color: #e3ece8;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        .contenido-crear {
+            margin-top: -30px;
+            background-color: white;
+            border-radius: 25px 25px 0 0;
+            padding: 35px 25px;
+            flex: 1;
+            box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        /* TARJETA DEL FORMULARIO */
+        .formulario-card {
+            background-color: #f7faf9;
+            border: 1px solid #e3ebe8;
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .form-label {
+            font-weight: bold;
+            font-size: 14px;
+            color: #004d38;
+            margin-bottom: 6px;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid #d8e2de;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 15px;
+            background-color: white;
+            color: #17332b;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #006747;
+            box-shadow: 0 0 0 0.25rem rgba(0, 103, 71, 0.15);
+        }
+
+        /* BOTONES DE ACCIÓN */
+        .btn-publicar {
+            background-color: #ffe600;
+            color: #18352c;
+            font-weight: bold;
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-publicar:hover {
+            background-color: #ebd300;
+            color: #10261f;
+        }
+
+        .btn-cancelar {
+            background-color: transparent;
+            color: #536762;
+            font-weight: 600;
+            border: 1px solid #d8e2de;
+            border-radius: 8px;
+            padding: 12px 20px;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .btn-cancelar:hover {
+            background-color: #edf3f0;
+            color: #17332b;
+        }
+
+        /* ALERTAS */
+        .alert-error {
+            background-color: #fdf2f2;
+            border-left: 4px solid #e83c43;
+            color: #991b1b;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* PANEL INFORMATIVO LATERAL */
+        .tarjeta-info {
+            background: linear-gradient(135deg, #004a37, #00694b);
+            color: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .tarjeta-info h5 {
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #61e7ae;
+        }
+
+        .tarjeta-info p {
+            font-size: 14px;
+            margin-bottom: 0;
+            line-height: 1.5;
+        }
+
+        .consejos-card {
+            border: 1px solid #e1e9e5;
+            background-color: #f6f9f8;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .consejos-card h5 {
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 15px;
+            color: #004d38;
+        }
+
+        .consejo-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .consejo-item i {
+            color: #006747;
+            margin-top: 3px;
+        }
+
+/* Botón de cerrar sesión (universal) */
+        .navbar-acciones {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        a.boton-logout {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(80, 227, 164, 0.45);
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #50e3a4;
+            font-size: 18px;
+            text-decoration: none;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        a.boton-logout i {
+            color: inherit;
+        }
+
+        a.boton-logout:hover,
+        a.boton-logout:focus-visible {
+            background-color: #e83c43;
+            border-color: #e83c43;
+            color: white;
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+
+        @media(max-width: 900px) {
+            .navbar-ranking {
+                padding: 12px 20px;
+            }
+            .hero-crear {
+                padding: 30px 20px 45px;
+            }
+            .hero-crear h1 {
+                font-size: 32px;
+            }
+        }
+        /* MAPA DE CANCHAS */
+        #mapaCanchas {
+            width: 100%;
+            height: 380px;
+            border-radius: 12px;
+            border: 1px solid #d8e2de;
+            z-index: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-ranking">
+    <div class="container-fluid">
+        <a class="marca" th:href="@{/home}">
+            <i class="fa-solid fa-futbol"></i>
+            Armo<span>LaCancha</span>
+        </a>
+
+        <div class="navbar-nav ms-auto me-auto">
+            <a class="nav-link" th:href="@{/home}">Inicio</a>
+            <a class="nav-link" th:href="@{/partidos}">Partidos</a>
+            <a class="nav-link" th:href="@{/ranking}">Ranking</a>
+            <a class="nav-link" th:href="@{/centro-ayuda}">
+                Centro de ayuda
+            </a>
+            <a class="nav-link" th:href="@{/perfil}">Mi Perfil</a>
+        </div>
+
+        <!-- CAMPANITA -->
+        <div class="dropdown me-3">
+
+            <button
+                    type="button"
+                    class="btn text-white position-relative"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false">
+
+                <i class="fa-solid fa-bell"></i>
+
+                <span
+                        th:if="${cantidadNotificaciones != null
+                             and cantidadNotificaciones > 0}"
+                        class="position-absolute top-0 start-100
+                            translate-middle badge rounded-pill bg-danger"
+                        th:text="${cantidadNotificaciones}">
+                                             0
+                    </span>
+
+            </button>
+
+
+            <div
+                    class="dropdown-menu dropdown-menu-end p-3"
+                    style="width: 340px;">
+
+                <h6 class="fw-bold mb-3">
+                    Notificaciones
+                </h6>
+
+                <div
+                        th:each="notificacion : ${notificaciones}"
+                        class="border-bottom py-2">
+
+                    <div
+                            th:if="${notificacion.tipoDeNotificacion.name()
+                                    == 'INVITACION_PARTIDO'}">
+
+                        <strong> Invitación a partido</strong>
+
+                        <p
+                                class="mb-1"
+                                th:text="${notificacion.mensaje}">
+                        </p>
+
+                        <form th:action="@{/notificacion/marcar-leida}"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="idNotificacion"
+                                   th:value="${notificacion.id}">
+
+                            <input type="hidden"
+                                   name="volverA"
+                                   th:value="'/partido/' + ${notificacion.partido.id} + '/sala-de-espera'">
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-success mt-1">
+                                Ver partido
+                            </button>
+
+                        </form>
+
+                    </div>
+
+
+                    <div
+                            th:if="${notificacion.tipoDeNotificacion.name()
+                                    == 'PARTIDO_CANCELADO'}">
+
+                        <strong> Partido cancelado</strong>
+
+                        <p
+                                class="mb-1"
+                                th:text="${notificacion.mensaje}">
+                        </p>
+
+                        <form
+                                th:action="@{/notificacion/marcar-leida}"
+                                method="post">
+
+                            <input
+                                    type="hidden"
+                                    name="idNotificacion"
+                                    th:value="${notificacion.id}">
+
+                            <input
+                                    type="hidden"
+                                    name="volverA"
+                                    value="/perfil">
+
+                            <button
+                                    type="submit"
+                                    class="btn btn-sm btn-outline-secondary mt-1">
+
+                                Marcar como leída
+                            </button>
+
+                        </form>
+
+                    </div>
+
+
+                    <div
+                            th:if="${notificacion.tipoDeNotificacion.name()
+                                    == 'FORMULARIO_COMPLETADO'}">
+
+                        <strong> Formulario completado</strong>
+
+                        <p
+                                class="mb-1"
+                                th:text="${notificacion.mensaje}">
+                        </p>
+
+
+                        <a
+                                th:href="@{'/partido/' + ${notificacion.partido.id}+'/resumen'}"
+                                class="btn btn-sm btn-outline-success mt-1">
+
+                            Ver revisión
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                        th:if="${cantidadNotificaciones == 0}"
+                        class="text-muted text-center py-2">
+
+                    No tenés notificaciones.
+                </div>
+
+
+                <div
+                        th:if="${solicitudesPendientes != null}"
+                        th:each="solicitud : ${solicitudesPendientes}"
+                        class="border-bottom py-2">
+
+                    <div>
+
+                        <strong
+                                th:text="${solicitud.emisor.nickname}">
+                            Usuario
+                        </strong>
+
+                        <span>
+                    quiere agregarte como amigo.
+                </span>
+
+                    </div>
+
+
+                    <div class="d-flex gap-2 mt-2">
+
+                        <form th:action="@{/amistad/aceptar}" method="post">
+
+                            <input type="hidden"
+                                   name="idSolicitud"
+                                   th:value="${solicitud.id}">
+
+                            <!-- Si estoy en MI perfil -->
+                            <input th:if="${esMiPerfil}"
+                                   type="hidden"
+                                   name="volverA"
+                                   value="/perfil">
+
+                            <!-- Si estoy viendo OTRO perfil -->
+                            <input th:unless="${esMiPerfil}"
+                                   type="hidden"
+                                   name="volverA"
+                                   th:value="'/perfil/' + ${idUsuarioPerfil}">
+
+                            <button type="submit"
+                                    class="btn btn-success btn-sm">
+                                Aceptar
+                            </button>
+
+                        </form>
+
+
+                        <form
+                                th:action="@{/amistad/rechazar}"
+                                method="post">
+
+                            <input
+                                    type="hidden"
+                                    name="idSolicitud"
+                                    th:value="${solicitud.id}">
+
+                            <!-- Si estoy en MI perfil -->
+                            <input th:if="${esMiPerfil}"
+                                   type="hidden"
+                                   name="volverA"
+                                   value="/perfil">
+
+                            <!-- Si estoy viendo OTRO perfil -->
+                            <input th:unless="${esMiPerfil}"
+                                   type="hidden"
+                                   name="volverA"
+                                   th:value="'/perfil/' + ${idUsuarioPerfil}">
+
+                            <button
+                                    type="submit"
+                                    class="btn btn-outline-danger btn-sm">
+
+                                Rechazar
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="navbar-acciones">
+            <!-- CREAR PARTIDO -->
+            <a class="boton-crear" th:href="@{/crearPartido}">
+                + Crear partido
+            </a>
+
+            <!-- CERRAR SESIÓN -->
+            <a class="boton-logout" th:if="${session.USUARIO != null}" th:href="@{/logout}"
+            title="Cerrar sesión" aria-label="Cerrar sesión">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-crear">
+    <div class="container">
+        <small>ORGANIZÁ Y JUGÁ</small>
+        <h1>CREAR <span>NUEVO PARTIDO</span></h1>
+        <p>Configurá las condiciones, reservá la cancha y abrí la convocatoria a la comunidad.</p>
+    </div>
+</section>
+
+<!-- CONTENIDO -->
+<div class="container-fluid contenido-crear">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- FORMULARIO -->
+            <div class="col-lg-8">
+                <div class="formulario-card">
+
+                    <!-- MENSAJE DE ERROR -->
+                    <div th:if="${error}" class="alert-error">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span th:text="${error}"></span>
+                    </div>
+
+                    <form th:action="@{/crearPartido}" th:object="${datosPartido}" method="post">
+
+                        <!-- Localidad y Cancha -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="localidad" class="form-label">
+                                    <i class="fa-solid fa-map-location-dot me-1"></i> Localidad
+                                </label>
+
+                                <select id="localidad" class="form-select" th:field="*{localidad}" required>
+                                    <option value="">Seleccioná una localidad</option>
+                                    <option th:each="loc : ${localidades}"
+                                            th:value="${loc}"
+                                            th:text="${loc}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="cancha" class="form-label">
+                                    <i class="fa-solid fa-location-dot me-1"></i> Cancha
+                                </label>
+
+                                <select id="cancha" class="form-select" th:field="*{cancha}" required>
+                                    <option value="">Seleccioná una cancha</option>
+
+                                    <option th:each="c : ${canchas}"
+                                            th:value="${c.nombre}"
+                                            th:text="${c.nombre}"
+                                            th:attr="data-localidad=${c.localidad},
+                 data-latitud=${c.latitud},
+                 data-longitud=${c.longitud}">
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- MAPA DE CANCHAS -->
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="fa-solid fa-map-location-dot me-1"></i>
+                                Ubicación de las canchas
+                            </label>
+
+                            <p class="text-muted small">
+                                Seleccioná una localidad y hacé clic en un marcador para elegir una cancha.
+                            </p>
+
+                            <div id="mapaCanchas"></div>
+                        </div>
+
+                        <!-- Fecha y Cupo -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="fechaHora" class="form-label">
+                                    <i class="fa-regular fa-clock me-1"></i> Fecha y Hora
+                                </label>
+                                <input type="datetime-local"
+                                       id="fechaHora"
+                                       class="form-control"
+                                       th:field="*{fechaHora}"
+                                       required />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="cupo" class="form-label">
+                                    <i class="fa-solid fa-users me-1"></i> Cupo de Jugadores
+                                </label>
+                                <select id="cupo" class="form-select" th:field="*{cupo}" required>
+                                    <option value="">Seleccioná el cupo</option>
+                                    <option value="10">10 jugadores</option>
+                                    <option value="14">14 jugadores</option>
+                                    <option value="22">22 jugadores</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Nivel y Tipo de Partido -->
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label for="nivel" class="form-label">
+                                    <i class="fa-solid fa-chart-simple me-1"></i> Nivel del Partido
+                                </label>
+                                <select id="nivel" class="form-select" th:field="*{nivel}" required>
+                                    <option value="">Seleccioná el nivel</option>
+                                    <option value="SS">SS · Élite (110+ puntos)</option>
+                                    <option value="S">S · Gran jugador (80 a 109)</option>
+                                    <option value="A">A · Jugador destacado (50 a 79)</option>
+                                    <option value="B">B · Jugador regular (30 a 49)</option>
+                                    <option value="C">C · En crecimiento (10 a 29)</option>
+                                    <option value="D">D · Jugador inicial (0 a 9)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+                                <label for="esPrivado" class="form-label">
+                                    <i class="fa-solid fa-lock me-1"></i> Tipo de partido
+                                </label>
+                                <select id="esPrivado" class="form-select" th:field="*{esPrivado}">
+                                    <option value="false">Público</option>
+                                    <option value="true">Privado (se genera un código de acceso)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- CÓDIGO DE ACCESO (visible si es privado). Es el mismo que se guarda al crear el partido -->
+                        <div class="row" id="contenedorCodigo" style="display: none;">
+                            <div class="col-12 mb-4">
+                                <div class="p-3 rounded border border-warning"
+                                     style="background-color: #fffdf0;">
+
+                                    <label for="codigoDeAcceso"
+                                           class="form-label text-dark fw-bold mb-1">
+                                        <i class="fa-solid fa-key text-warning me-1"></i>
+                                        Código de acceso de tu partido:
+                                    </label>
+
+                                    <div class="input-group">
+                                        <input type="text"
+                                               id="codigoDeAcceso"
+                                               class="form-control font-monospace fw-bold fs-5 bg-white"
+                                               th:field="*{codigoDeAcceso}"
+                                               readonly>
+
+                                        <button type="button"
+                                                class="btn btn-outline-secondary"
+                                                onclick="copiarCodigo()">
+                                            <i class="fa-regular fa-copy"></i> Copiar
+                                        </button>
+                                    </div>
+
+                                    <small class="text-muted mt-1 d-block">
+                                        Compartí este código con las personas que quieras invitar.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-publicar flex-grow-1">
+                                <i class="fa-solid fa-check me-1"></i> Publicar Partido
+                            </button>
+                            <a th:href="@{/partidos}" class="btn-cancelar">
+                                Cancelar
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- PANEL INFORMATIVO LATERAL -->
+            <div class="col-lg-4">
+
+                <div class="tarjeta-info">
+                    <h5><i class="fa-solid fa-circle-info me-1"></i> Información Importante</h5>
+                    <p>Al crear el partido, quedará visible en la pestaña <strong>Partidos</strong> para que otros futbolistas puedan sumarse.</p>
+                </div>
+
+                <div class="consejos-card">
+                    <h5><i class="fa-solid fa-shield-halved me-1"></i> Tips de Organización</h5>
+
+                    <div class="consejo-item">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Asegurate de haber confirmado previamente el turno en el club o predio.</span>
+                    </div>
+
+                    <div class="consejo-item">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Definí el nivel con precisión para equilibrar los equipos y sumar puntos al ranking.</span>
+                    </div>
+
+                    <div class="consejo-item">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Indicá con claridad el número o nombre de la cancha para evitar confusiones al llegar.</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{footer :: footer}"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // ==========================================
+    // 1. FECHA Y HORA MÍNIMA
+    // ==========================================
+
+    const campoFecha = document.getElementById("fechaHora");
+    const ahora = new Date();
+
+    ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
+    campoFecha.min = ahora.toISOString().slice(0, 16);
+
+
+    // ==========================================
+    // 2. SELECTORES DE LOCALIDAD Y CANCHA
+    // ==========================================
+
+    const selectLocalidad = document.getElementById("localidad");
+    const selectCancha = document.getElementById("cancha");
+
+
+    // ==========================================
+    // 3. INICIALIZAR EL MAPA
+    // ==========================================
+
+    const mapa = L.map("mapaCanchas").setView([-34.70, -58.57], 11);
+
+    // Cargar los mapas de OpenStreetMap
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(mapa);
+
+    // Grupo donde vamos a guardar los marcadores
+    const grupoMarcadores = L.featureGroup().addTo(mapa);
+    const marcadoresPorCancha = new Map();
+    let marcadorDestacado = null;
+
+    // ==========================================
+    // 4. ACTUALIZAR LOS MARCADORES
+    // ==========================================
+
+    function actualizarMapa() {
+        grupoMarcadores.clearLayers();
+        marcadoresPorCancha.clear();
+
+        for (const opcion of selectCancha.options) {
+
+            if (opcion.value === "") continue;
+
+            const correspondeLocalidad =
+                !selectLocalidad.value ||
+                opcion.dataset.localidad === selectLocalidad.value;
+
+            if (!correspondeLocalidad) continue;
+
+            const latitud = parseFloat(opcion.dataset.latitud);
+            const longitud = parseFloat(opcion.dataset.longitud);
+
+            if (Number.isNaN(latitud) || Number.isNaN(longitud)) continue;
+
+            const marcador = L.marker([latitud, longitud])
+                .addTo(grupoMarcadores);
+
+            marcador.bindPopup(
+                "<strong>" + opcion.textContent + "</strong><br>" +
+                opcion.dataset.localidad
+            );
+
+            // Guardamos el marcador asociado a su cancha.
+            marcadoresPorCancha.set(opcion.value, marcador);
+
+            marcador.on("click", function () {
+
+                // Seleccionamos la cancha elegida.
+                selectCancha.value = opcion.value;
+
+                // Seleccionamos automáticamente su localidad.
+                selectLocalidad.value = opcion.dataset.localidad;
+
+                // Actualizamos los selectores y el mapa.
+                mostrarCanchasDeLaLocalidad();
+                filtrarLocalidadPorCancha();
+
+                // Centramos el mapa en la cancha elegida.
+                enfocarCanchaSeleccionada();
+            });
+        }
+
+        if (grupoMarcadores.getLayers().length > 0) {
+            mapa.fitBounds(grupoMarcadores.getBounds(), {
+                padding: [30, 30],
+                maxZoom: 14
+            });
+        } else {
+            mapa.setView([-34.70, -58.57], 11);
+        }
+
+        enfocarCanchaSeleccionada();
+    }
+    function enfocarCanchaSeleccionada() {
+
+        // Primero eliminamos el destaque anterior.
+        if (marcadorDestacado) {
+            mapa.removeLayer(marcadorDestacado);
+            marcadorDestacado = null;
+        }
+
+        const canchaSeleccionada = selectCancha.value;
+
+        if (!canchaSeleccionada) return;
+
+        const marcador = marcadoresPorCancha.get(canchaSeleccionada);
+
+        if (!marcador) return;
+
+        // Centramos el mapa en la cancha seleccionada.
+        mapa.setView(marcador.getLatLng(), 15);
+
+        // Mostramos el nombre y la localidad.
+        marcador.openPopup();
+
+        // Destacamos visualmente el marcador seleccionado.
+        marcador.setZIndexOffset(1000);
+
+        // Dibujamos un círculo alrededor de la cancha seleccionada.
+        marcadorDestacado = L.circleMarker(marcador.getLatLng(), {
+            radius: 20,
+            color: "#2563eb",
+            weight: 3,
+            fillColor: "#3b82f6",
+            fillOpacity: 0.15
+        }).addTo(mapa);
+    }
+
+    // ==========================================
+    // 5. FILTRAR CANCHAS POR LOCALIDAD
+    // ==========================================
+
+    function mostrarCanchasDeLaLocalidad() {
+
+        for (const opcion of selectCancha.options) {
+
+            if (opcion.value !== "") {
+
+                const esDeLaLocalidad =
+                    !selectLocalidad.value ||
+                    opcion.dataset.localidad === selectLocalidad.value;
+
+                opcion.hidden = !esDeLaLocalidad;
+                opcion.disabled = !esDeLaLocalidad;
+            }
+        }
+
+        // Actualizar también los marcadores del mapa
+        actualizarMapa();
+    }
+
+    selectLocalidad.addEventListener("change", function () {
+
+
+        // Limpiar la cancha seleccionada al cambiar de localidad
+        selectCancha.value = "";
+
+        mostrarCanchasDeLaLocalidad();
+    });
+    selectCancha.addEventListener("change", function () {
+        enfocarCanchaSeleccionada();
+    });
+
+    // Ejecutar al cargar la página
+    mostrarCanchasDeLaLocalidad();
+
+
+    // ==========================================
+    // 6. MOSTRAR EL CÓDIGO PRIVADO (lo genera el servidor al abrir el formulario)
+    // ==========================================
+
+    const selectEsPrivado = document.getElementById("esPrivado");
+    const contenedorCodigo = document.getElementById("contenedorCodigo");
+    const inputCodigo = document.getElementById("codigoDeAcceso");
+
+    // Solo por si el input llegara vacío: 8 letras/números, que es el formato que acepta el servidor.
+    function generarCodigoDeRespaldo() {
+        const caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        const azar = new Uint32Array(8);
+        crypto.getRandomValues(azar);
+        return Array.from(azar, n => caracteres[n % caracteres.length]).join("");
+    }
+
+    function toggleCodigoPrivado() {
+        if (selectEsPrivado.value === "true") {
+            if (!inputCodigo.value) {
+                inputCodigo.value = generarCodigoDeRespaldo();
+            }
+            contenedorCodigo.style.display = "block";
+        } else {
+            contenedorCodigo.style.display = "none";
+        }
+    }
+
+    function copiarCodigo() {
+        navigator.clipboard.writeText(inputCodigo.value);
+        alert("Código copiado al portapapeles: " + inputCodigo.value);
+    }
+
+    selectEsPrivado.addEventListener("change", toggleCodigoPrivado);
+
+    toggleCodigoPrivado();
+
+</script>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

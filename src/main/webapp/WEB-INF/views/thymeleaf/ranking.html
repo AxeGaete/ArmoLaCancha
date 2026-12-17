@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <script>
+        // Evita repetir las animaciones de entrada cuando se actualiza el ranking
+        // mediante los filtros. La animación inicial se conserva al entrar a la página.
+        (function () {
+            try {
+                if (sessionStorage.getItem("rankingFiltroEnviado") === "true") {
+                    document.documentElement.classList.add("ranking-sin-entrada");
+                    sessionStorage.removeItem("rankingFiltroEnviado");
+                }
+            } catch (error) {
+                // Si el navegador bloquea sessionStorage, la página sigue funcionando.
+            }
+        })();
+
+        function enviarFiltroRanking(select) {
+            try {
+                sessionStorage.setItem("rankingFiltroEnviado", "true");
+            } catch (error) {
+                // El envío del formulario no depende de sessionStorage.
+            }
+            select.form.submit();
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ranking - ArmoLaCancha</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #f4f7f6;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #17332b;
+        }
+
+
+        /* =========================
+           NAVBAR
+           ========================= */
+
+        .navbar-ranking {
+            background-color: #003c2e;
+            padding: 12px 35px;
+        }
+
+        .marca {
+            color: white;
+            font-size: 25px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .marca:hover {
+            color: white;
+        }
+
+        .marca span {
+            color: #50e3a4;
+        }
+
+        .nav-link {
+            color: white !important;
+            margin: 0 10px;
+        }
+
+        .nav-link.active {
+            color: #ffe600 !important;
+            border-bottom: 3px solid #ffe600;
+        }
+
+        .boton-crear {
+            background-color: #ffe600;
+            color: #18352c;
+            font-weight: bold;
+            border-radius: 8px;
+            padding: 10px 20px;
+            text-decoration: none;
+        }
+
+        .boton-crear:hover {
+            color: #18352c;
+            background-color: #f4dc00;
+        }
+
+
+        /* =========================
+           HERO
+           ========================= */
+
+        .hero-ranking {
+            min-height: 230px;
+            padding: 45px;
+            color: white;
+
+            background: linear-gradient(
+                    90deg,
+                    rgba(0, 67, 50, 0.98),
+                    rgba(0, 67, 50, 0.78),
+                    rgba(0, 67, 50, 0.55)
+            );
+        }
+
+        .hero-ranking small {
+            color: #67e6ad;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .hero-ranking h1 {
+            font-size: 45px;
+            font-weight: 800;
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+
+        .hero-ranking h1 span {
+            color: #61e7ae;
+        }
+
+        .hero-ranking p {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .datos-hero {
+            margin-top: 25px;
+            display: flex;
+            gap: 35px;
+            flex-wrap: wrap;
+        }
+
+        .dato-hero {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icono-hero {
+            font-size: 25px;
+        }
+
+
+        /* =========================
+           CONTENIDO
+           ========================= */
+
+        .contenido-ranking {
+            margin-top: -20px;
+            background-color: white;
+            border-radius: 25px 25px 0 0;
+            padding: 20px;
+        }
+
+
+        /* =========================
+           TABS
+           ========================= */
+
+        .tabs-ranking {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .tab-ranking {
+            border: 1px solid #e3ece8;
+            background: #f6f9f8;
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 14px;
+        }
+
+        .tab-ranking.activo {
+            background-color: #006747;
+            color: white;
+        }
+
+        .tab-titulo {
+            font-weight: bold;
+        }
+
+        .tab-subtitulo {
+            font-size: 11px;
+        }
+
+
+        /* =========================
+           FILTROS
+           ========================= */
+
+        .filtros {
+            background-color: #f6f9f8;
+            border-radius: 12px;
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filtro span {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .filtro select {
+            width: 100%;
+            border: 1px solid #d8e2de;
+            border-radius: 6px;
+            padding: 8px;
+            background-color: white;
+        }
+
+
+        /* =========================
+           PODIO
+           ========================= */
+
+        .podio {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .podio-card {
+            min-height: 205px;
+            border-radius: 12px;
+            background-color: #f7faf9;
+            border: 1px solid #e3ebe8;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .podio-card.primero {
+            background: linear-gradient(
+                    135deg,
+                    #fff8da,
+                    #fffdf2
+            );
+
+            border: 1px solid #f3d76e;
+        }
+
+        /* Distinción visual de los tres puestos del podio */
+        .podio-card.segundo {
+            border: 1px solid #b8c2c7;
+            box-shadow: 0 0 9px rgba(174, 190, 198, .27), 0 0 16px rgba(174, 190, 198, .10);
+        }
+
+        .podio-card.primero {
+            border: 1px solid #f0c928;
+            box-shadow:
+                0 0 9px rgba(255, 214, 55, .46),
+                0 0 20px rgba(255, 214, 55, .25);
+        }
+
+        .podio-card.tercero {
+            border: 1px solid #bd7b3c;
+        }
+
+        .medalla {
+            font-size: 32px;
+            margin-bottom: 7px;
+        }
+
+        .primer-puesto {
+            color: #e8b900;
+        }
+
+        .segundo-puesto {
+            color: #929b9b;
+        }
+
+        .tercer-puesto {
+            color: #bd7b3c;
+        }
+
+        .nombre-jugador-link {
+            color: rgb(11 31 24 / 0.87);
+            text-decoration: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .nombre-jugador-link:hover {
+            color: #00875a;
+        }
+
+        .nombre-jugador-link:visited {
+            color: #0b1f18;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin: auto;
+            background-color: #006747;
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .nombre-podio {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .posicion-podio {
+            display: inline-block;
+            margin-top: 5px;
+            margin-bottom: 5px;
+            padding: 4px 10px;
+            background-color: #e6f5ef;
+            color: #006747;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .puntos-podio {
+            color: #00563e;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           TABLA
+           ========================= */
+
+        .tabla-ranking {
+            border: 1px solid #e0e9e5;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .tabla-ranking table {
+            margin-bottom: 0;
+        }
+
+        .tabla-ranking thead {
+            background-color: #f2f6f4;
+        }
+
+        .tabla-ranking th {
+            font-size: 13px;
+            padding: 13px;
+            border-bottom: 1px solid #dde6e2;
+        }
+
+        .tabla-ranking td {
+            padding: 13px;
+            vertical-align: middle;
+        }
+
+        .numero-posicion {
+            font-weight: bold;
+            color: #536762;
+            font-size: 17px;
+        }
+
+        .jugador-tabla {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar-tabla {
+            width: 35px;
+            height: 35px;
+            background-color: #006747;
+            color: white;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-weight: bold;
+        }
+
+        .avatar-tabla img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .puntos-tabla {
+            font-weight: bold;
+            color: #004d38;
+        }
+
+        .posicion-juego {
+            display: inline-block;
+            background-color: #eef7f3;
+            border: 1px solid #cfe8dd;
+            color: #006747;
+            border-radius: 15px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           PANEL DERECHO
+           ========================= */
+
+        .panel-lateral {
+            background-color: white;
+        }
+
+        .tarjeta-posicion {
+            background: linear-gradient(
+                    135deg,
+                    #004a37,
+                    #00694b
+            );
+
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .tarjeta-posicion h5 {
+            font-weight: bold;
+        }
+
+        .posicion-destacada {
+            font-size: 30px;
+            font-weight: bold;
+            color: #ffe600;
+            margin-right: 5px;
+        }
+
+
+        /* =========================
+           RANGOS
+           ========================= */
+
+        .rangos {
+            border: 1px solid #e1e9e5;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .rangos h5 {
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .rango {
+            display: grid;
+            grid-template-columns: 45px 100px 1fr;
+            align-items: center;
+            padding: 7px 0;
+            border-bottom: 1px solid #edf1ef;
+            font-size: 13px;
+        }
+
+        .rango:last-child {
+            border-bottom: none;
+        }
+
+        .letra-rango {
+            padding: 4px 8px;
+            border-radius: 6px;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .rango-d {
+            background-color: #8a9490;
+        }
+
+        .rango-c {
+            background-color: #22a765;
+        }
+
+        .rango-b {
+            background-color: #168bd2;
+        }
+
+        .rango-a {
+            background-color: #f6ce1c;
+            color: #333;
+        }
+
+        .rango-s {
+            background-color: #ff7b23;
+        }
+
+        .rango-ss {
+            background-color: #e83c43;
+        }
+
+
+        /* =========================
+           VACÍO
+           ========================= */
+
+        .ranking-vacio {
+            padding: 50px;
+            text-align: center;
+        }
+
+/* Botón de cerrar sesión (universal) */
+        .navbar-acciones {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        a.boton-logout {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(80, 227, 164, 0.45);
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #50e3a4;
+            font-size: 18px;
+            text-decoration: none;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        a.boton-logout i {
+            color: inherit;
+        }
+
+        a.boton-logout:hover,
+        a.boton-logout:focus-visible {
+            background-color: #e83c43;
+            border-color: #e83c43;
+            color: white;
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        /* =========================
+           RESPONSIVE
+           ========================= */
+
+        @media (max-width: 900px) {
+
+            .tabs-ranking,
+            .filtros {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .podio {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-ranking h1 {
+                font-size: 35px;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .tabs-ranking,
+            .filtros {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-ranking {
+                padding: 30px 20px;
+            }
+
+            .tabla-ranking {
+                overflow-x: auto;
+            }
+
+        }
+    
+    
+
+        /* ==========================================================
+           VIDA Y MOVIMIENTO · RANKING
+           Mantiene intacta la composición original.
+           Lenguaje visual compartido con perfil.css
+           ========================================================== */
+
+        @keyframes ranking-aparecer-subiendo {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes ranking-aparecer-izquierda {
+            from { opacity: 0; transform: translateX(-14px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes ranking-flotar-medalla {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            50%      { transform: translateY(-4px) rotate(3deg); }
+        }
+
+        @keyframes ranking-brillo-primero {
+            0%, 100% {
+                box-shadow:
+                    0 0 9px rgba(255, 214, 55, .32),
+                    0 5px 18px rgba(232, 185, 0, .13);
+            }
+            50% {
+                box-shadow:
+                    0 0 13px rgba(255, 214, 55, .52),
+                    0 8px 25px rgba(232, 185, 0, .25);
+            }
+        }
+
+        @keyframes ranking-pulso-avatar {
+            0%   { box-shadow: 0 0 0 0 rgba(80, 227, 164, .32); }
+            70%  { box-shadow: 0 0 0 10px rgba(80, 227, 164, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(80, 227, 164, 0); }
+        }
+
+        /* Entrada de página: navbar, hero y contenido */
+        .navbar-ranking {
+            animation: ranking-aparecer-subiendo .5s cubic-bezier(.22, .7, .25, 1) both;
+        }
+
+        .hero-ranking > small {
+            display: inline-block;
+            animation: ranking-aparecer-izquierda .55s ease .08s both;
+        }
+
+        .hero-ranking h1 {
+            animation: ranking-aparecer-izquierda .65s cubic-bezier(.22, .7, .25, 1) .16s both;
+        }
+
+        .hero-ranking > p:nth-of-type(1) {
+            animation: ranking-aparecer-subiendo .55s ease .25s both;
+        }
+
+        .hero-ranking > p:nth-of-type(2) {
+            animation: ranking-aparecer-subiendo .55s ease .32s both;
+        }
+
+        .datos-hero .dato-hero {
+            animation: ranking-aparecer-subiendo .55s cubic-bezier(.22, .7, .25, 1) both;
+        }
+
+        .datos-hero .dato-hero:nth-child(1) { animation-delay: .38s; }
+        .datos-hero .dato-hero:nth-child(2) { animation-delay: .46s; }
+        .datos-hero .dato-hero:nth-child(3) { animation-delay: .54s; }
+
+        .contenido-ranking {
+            position: relative;
+            animation: ranking-aparecer-subiendo .65s cubic-bezier(.22, .7, .25, 1) .18s both;
+        }
+
+        /* Navegación y controles */
+        .navbar-ranking .nav-link {
+            transition: transform .2s ease, color .2s ease, opacity .2s ease;
+        }
+
+        .navbar-ranking .nav-link:hover {
+            transform: translateY(-2px);
+        }
+
+        .boton-crear,
+        .boton-logout,
+        .filtro select {
+            transition: transform .22s ease, box-shadow .22s ease,
+                        border-color .22s ease, background-color .22s ease;
+        }
+
+        .boton-crear:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 16px rgba(255, 230, 0, .20);
+        }
+
+        .filtro select:hover {
+            border-color: #9bcbb7;
+        }
+
+        .filtro select:focus {
+            border-color: #159765;
+            box-shadow: 0 0 0 3px rgba(21, 151, 101, .13);
+            outline: none;
+        }
+
+        /* Filtros: aparecen antes del podio */
+        .filtros {
+            animation: ranking-aparecer-subiendo .6s cubic-bezier(.22, .7, .25, 1) .28s both;
+            transition: box-shadow .25s ease, border-color .25s ease;
+        }
+
+        .filtros:focus-within {
+            box-shadow: 0 7px 20px rgba(18, 63, 47, .07);
+        }
+
+        /* Podio: entrada escalonada, sin alterar orden ni dimensiones */
+        .podio-card {
+            animation: ranking-aparecer-subiendo .65s cubic-bezier(.22, .7, .25, 1) both;
+            transition: transform .28s ease, box-shadow .28s ease,
+                        border-color .28s ease, background-color .28s ease;
+        }
+
+        .podio-card:nth-child(1) { animation-delay: .38s; }
+        .podio-card:nth-child(2) { animation-delay: .49s; }
+        .podio-card:nth-child(3) { animation-delay: .60s; }
+
+        .podio-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .podio-card.segundo:hover {
+            border-color: #aab7bd;
+            box-shadow: 0 8px 20px rgba(125, 145, 155, .24), 0 0 10px rgba(174, 190, 198, .15);
+        }
+
+        .podio-card.primero:hover {
+            border-color: #e8bd18;
+            box-shadow:
+                0 0 12px rgba(255, 214, 55, .56),
+                0 0 24px rgba(255, 214, 55, .30);
+        }
+
+        .podio-card.tercero:hover {
+            border-color: #bd7b3c;
+            box-shadow: 0 8px 19px rgba(189, 123, 60, .13);
+        }
+
+        .podio-card.primero {
+            animation-name: ranking-aparecer-subiendo, ranking-brillo-primero;
+            animation-duration: .65s, 3.4s;
+            animation-timing-function: cubic-bezier(.22, .7, .25, 1), ease-in-out;
+            animation-delay: .49s, 1.2s;
+            animation-iteration-count: 1, infinite;
+            animation-fill-mode: both, none;
+        }
+
+        .podio-card .medalla {
+            display: inline-block;
+            transform-origin: center;
+            transition: transform .25s ease;
+        }
+
+        .podio-card:hover .medalla {
+            transform: translateY(-3px) scale(1.12);
+        }
+
+        .podio-card.primero .medalla i {
+            display: inline-block;
+            animation: ranking-flotar-medalla 3s ease-in-out 1s infinite;
+        }
+
+        .podio-card .avatar {
+            transition: transform .3s ease, box-shadow .3s ease;
+            animation: ranking-pulso-avatar 3.2s ease-out 1.1s infinite;
+        }
+
+        .podio-card:hover .avatar {
+            transform: scale(1.06);
+        }
+
+        .nombre-jugador-link,
+        .nombre-podio {
+            transition: color .2s ease;
+        }
+
+        .nombre-jugador-link:hover {
+            color: #00875a;
+        }
+
+        .posicion-podio {
+            transition: background-color .2s ease, transform .2s ease;
+        }
+
+        .podio-card:hover .posicion-podio {
+            background-color: #d9f2e6;
+            transform: translateY(-1px);
+        }
+
+        /* Tabla: cabecera, filas y avatares */
+        .tabla-ranking {
+            animation: ranking-aparecer-subiendo .65s cubic-bezier(.22, .7, .25, 1) .62s both;
+            transition: box-shadow .25s ease, border-color .25s ease;
+        }
+
+        .tabla-ranking:hover {
+            border-color: #cfe5db;
+            box-shadow: 0 9px 24px rgba(18, 63, 47, .07);
+        }
+
+        .tabla-ranking tbody tr {
+            animation: ranking-aparecer-izquierda .45s ease both;
+            transition: background-color .22s ease, box-shadow .22s ease;
+        }
+
+        .tabla-ranking tbody tr:nth-child(1) { animation-delay: .66s; }
+        .tabla-ranking tbody tr:nth-child(2) { animation-delay: .72s; }
+        .tabla-ranking tbody tr:nth-child(3) { animation-delay: .78s; }
+        .tabla-ranking tbody tr:nth-child(4) { animation-delay: .84s; }
+        .tabla-ranking tbody tr:nth-child(5) { animation-delay: .90s; }
+        .tabla-ranking tbody tr:nth-child(6) { animation-delay: .96s; }
+        .tabla-ranking tbody tr:nth-child(n+7) { animation-delay: 1.02s; }
+
+        .tabla-ranking tbody tr:hover {
+            background-color: #eef7f2;
+            box-shadow: inset 3px 0 0 #159765;
+        }
+
+        .avatar-tabla {
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .tabla-ranking tbody tr:hover .avatar-tabla {
+            transform: scale(1.09);
+            box-shadow: 0 3px 9px rgba(0, 77, 56, .18);
+        }
+
+        .numero-posicion,
+        .puntos-tabla,
+        .posicion-juego {
+            transition: color .2s ease, transform .2s ease;
+        }
+
+        .tabla-ranking tbody tr:hover .numero-posicion {
+            color: #087653;
+            transform: translateX(2px);
+        }
+
+        .tabla-ranking tbody tr:hover .puntos-tabla {
+            color: #159765;
+        }
+
+        .posicion-juego {
+            transition: background-color .2s ease, border-color .2s ease,
+                        transform .2s ease;
+        }
+
+        .tabla-ranking tbody tr:hover .posicion-juego {
+            background-color: #dff5e9;
+            border-color: #b9dfcd;
+            transform: translateY(-1px);
+        }
+
+        /* Panel lateral y rangos: misma elevación sutil que los paneles del perfil */
+        .tarjeta-posicion,
+        .rangos {
+            animation: ranking-aparecer-subiendo .65s cubic-bezier(.22, .7, .25, 1) both;
+            transition: transform .25s ease, box-shadow .25s ease,
+                        border-color .25s ease;
+        }
+
+        .tarjeta-posicion { animation-delay: .42s; }
+        .rangos { animation-delay: .54s; }
+
+        .tarjeta-posicion:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(18, 63, 47, .15);
+        }
+
+        .tarjeta-posicion h5 i {
+            display: inline-block;
+            transition: transform .3s ease;
+        }
+
+        .tarjeta-posicion:hover h5 i {
+            transform: rotate(-9deg) scale(1.12);
+        }
+
+        .rangos:hover {
+            border-color: #cfe5db;
+            box-shadow: 0 8px 22px rgba(18, 63, 47, .07);
+        }
+
+        .rango {
+            transition: background-color .2s ease, padding-left .2s ease;
+        }
+
+        .rango:hover {
+            padding-left: 6px;
+            background-color: #f4f9f6;
+        }
+
+        .rango .letra-rango {
+            transition: transform .22s ease, box-shadow .22s ease;
+        }
+
+        .rango:hover .letra-rango {
+            transform: scale(1.08);
+            box-shadow: 0 3px 8px rgba(18, 63, 47, .14);
+        }
+
+        .ranking-vacio {
+            animation: ranking-aparecer-subiendo .6s ease .3s both;
+        }
+
+        /*
+         * Cuando el ranking vuelve del servidor por un cambio de filtro,
+         * se mantienen los elementos visibles y se evita reproducir la
+         * animación de entrada de toda la página.
+         */
+        .ranking-sin-entrada .navbar-ranking,
+        .ranking-sin-entrada .hero-ranking > small,
+        .ranking-sin-entrada .hero-ranking h1,
+        .ranking-sin-entrada .hero-ranking > p,
+        .ranking-sin-entrada .datos-hero .dato-hero,
+        .ranking-sin-entrada .contenido-ranking,
+        .ranking-sin-entrada .filtros,
+        .ranking-sin-entrada .podio-card,
+        .ranking-sin-entrada .podio-card.primero,
+        .ranking-sin-entrada .podio-card.primero .medalla i,
+        .ranking-sin-entrada .podio-card .avatar,
+        .ranking-sin-entrada .tabla-ranking,
+        .ranking-sin-entrada .tabla-ranking tbody tr,
+        .ranking-sin-entrada .tarjeta-posicion,
+        .ranking-sin-entrada .rangos,
+        .ranking-sin-entrada .ranking-vacio {
+            animation: none !important;
+        }
+
+        /* Foco visible y movimiento reducido */
+        .navbar-ranking a:focus-visible,
+        .boton-crear:focus-visible,
+        .nombre-jugador-link:focus-visible {
+            outline: 3px solid rgba(80, 227, 164, .75);
+            outline-offset: 3px;
+            border-radius: 5px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .navbar-ranking,
+            .hero-ranking > small,
+            .hero-ranking h1,
+            .hero-ranking > p,
+            .datos-hero .dato-hero,
+            .contenido-ranking,
+            .filtros,
+            .podio-card,
+            .podio-card.primero,
+            .podio-card.primero .medalla i,
+            .podio-card .avatar,
+            .tabla-ranking,
+            .tabla-ranking tbody tr,
+            .tarjeta-posicion,
+            .rangos,
+            .ranking-vacio {
+                animation: none !important;
+            }
+
+            .navbar-ranking .nav-link:hover,
+            .boton-crear:hover,
+            .podio-card:hover,
+            .podio-card:hover .avatar,
+            .tabla-ranking tbody tr:hover .avatar-tabla,
+            .tarjeta-posicion:hover,
+            .rango:hover,
+            .rango:hover .letra-rango {
+                transform: none !important;
+            }
+
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     NAVBAR
+     ========================= -->
+
+<nav class="navbar navbar-expand-lg navbar-ranking">
+
+    <div class="container-fluid">
+        <a class="marca" th:href="@{/home}">
+            <i class="fa-solid fa-futbol"></i> ArmoLaCancha
+        </a>
+        <div class="navbar-nav ms-auto me-auto">
+            <a class="nav-link" th:href="@{/home}">Inicio</a>
+            <!-- Pestaña activa -->
+            <a class="nav-link" th:href="@{/partidos}">Partidos</a>
+            <a class="nav-link active" th:href="@{/ranking}">Ranking</a>
+            <a class="nav-link" th:href="@{/centro-ayuda}">
+                Centro de ayuda
+            </a>
+            <a class="nav-link" th:href="@{/perfil}">Mi Perfil</a>
+        </div>
+        <div class="d-flex align-items-center">
+
+            <!-- CAMPANITA -->
+            <div class="dropdown me-3">
+
+                <button
+                        type="button"
+                        class="btn text-white position-relative"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+
+                    <i class="fa-solid fa-bell"></i>
+
+                    <span
+                            th:if="${cantidadNotificaciones != null
+                             and cantidadNotificaciones > 0}"
+                            class="position-absolute top-0 start-100
+                            translate-middle badge rounded-pill bg-danger"
+                            th:text="${cantidadNotificaciones}">
+                                             0
+                    </span>
+
+                </button>
+
+
+                <div
+                        class="dropdown-menu dropdown-menu-end p-3"
+                        style="width: 340px;">
+
+                    <h6 class="fw-bold mb-3">
+                        Notificaciones
+                    </h6>
+
+                    <div
+                            th:each="notificacion : ${notificaciones}"
+                            class="border-bottom py-2">
+
+                        <div
+                                th:if="${notificacion.tipoDeNotificacion.name()
+                                    == 'INVITACION_PARTIDO'}">
+
+                            <strong> Invitación a partido</strong>
+
+                            <p
+                                    class="mb-1"
+                                    th:text="${notificacion.mensaje}">
+                            </p>
+
+                            <form th:action="@{/notificacion/marcar-leida}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="idNotificacion"
+                                       th:value="${notificacion.id}">
+
+                                <input type="hidden"
+                                       name="volverA"
+                                       th:value="'/partido/' + ${notificacion.partido.id} + '/sala-de-espera'">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-success mt-1">
+                                    Ver partido
+                                </button>
+
+                            </form>
+
+                        </div>
+
+
+                        <div
+                                th:if="${notificacion.tipoDeNotificacion.name()
+                                    == 'PARTIDO_CANCELADO'}">
+
+                            <strong> Partido cancelado</strong>
+
+                            <p
+                                    class="mb-1"
+                                    th:text="${notificacion.mensaje}">
+                            </p>
+
+                            <form
+                                    th:action="@{/notificacion/marcar-leida}"
+                                    method="post">
+
+                                <input
+                                        type="hidden"
+                                        name="idNotificacion"
+                                        th:value="${notificacion.id}">
+
+                                <input
+                                        type="hidden"
+                                        name="volverA"
+                                        value="/ranking">
+
+                                <button
+                                        type="submit"
+                                        class="btn btn-sm btn-outline-secondary mt-1">
+
+                                    Marcar como leída
+                                </button>
+
+                            </form>
+
+                        </div>
+
+
+                        <div
+                                th:if="${notificacion.tipoDeNotificacion.name()
+                                    == 'FORMULARIO_COMPLETADO'}">
+
+                            <strong> Formulario completado</strong>
+
+                            <p
+                                    class="mb-1"
+                                    th:text="${notificacion.mensaje}">
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                            th:if="${cantidadNotificaciones == 0}"
+                            class="text-muted text-center py-2">
+
+                        No tenés notificaciones.
+                    </div>
+
+
+                    <div
+                            th:if="${solicitudesPendientes != null}"
+                            th:each="solicitud : ${solicitudesPendientes}"
+                            class="border-bottom py-2">
+
+                        <div>
+
+                            <strong
+                                    th:text="${solicitud.emisor.nickname}">
+                                Usuario
+                            </strong>
+
+                            <span>
+                    quiere agregarte como amigo.
+                </span>
+
+                        </div>
+
+
+                        <div class="d-flex gap-2 mt-2">
+
+                            <form th:action="@{/amistad/aceptar}" method="post">
+                                <input type="hidden"
+                                       name="idSolicitud"
+                                       th:value="${solicitud.id}">
+
+                                <input type="hidden"
+                                       name="volverA"
+                                       value="/ranking">
+
+                                <button type="submit"
+                                        class="btn btn-success btn-sm">
+                                    Aceptar
+                                </button>
+                            </form>
+
+
+                            <form th:action="@{/amistad/rechazar}" method="post">
+
+                                <input type="hidden"
+                                       name="idSolicitud"
+                                       th:value="${solicitud.id}">
+
+                                <input type="hidden"
+                                       name="volverA"
+                                       value="/ranking">
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger btn-sm">
+
+                                    Rechazar
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="navbar-acciones">
+            <!-- CREAR PARTIDO -->
+            <a class="boton-crear" th:href="@{/crearPartido}">
+                + Crear partido
+            </a>
+
+            <!-- CERRAR SESIÓN -->
+            <a class="boton-logout" th:if="${session.USUARIO != null}" th:href="@{/logout}"
+            title="Cerrar sesión" aria-label="Cerrar sesión">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </a>
+        </div>
+
+    </div>
+
+</nav>
+
+
+<!-- =========================
+     HERO
+     ========================= -->
+
+<section class="hero-ranking">
+
+    <small>
+        MÁS FÚTBOL. MÁS AMIGOS. MENOS LÍO.
+    </small>
+
+    <h1>
+        RANKING <span>DE JUGADORES</span>
+    </h1>
+
+    <p>
+        Los jugadores se ordenan según los puntos obtenidos.
+    </p>
+
+    <p>
+        Jugá partidos, sumá puntos y subí posiciones.
+    </p>
+
+
+    <div class="datos-hero">
+
+        <div class="dato-hero">
+
+            <i class="fa-solid fa-users icono-hero"></i>
+
+            <div>
+                <strong>Comunidad</strong>
+                <br>
+                <small>Jugadores de ArmoLaCancha</small>
+            </div>
+
+        </div>
+
+
+        <div class="dato-hero">
+
+            <i class="fa-solid fa-trophy icono-hero"></i>
+
+            <div>
+                <strong>Ranking general</strong>
+                <br>
+                <small>Ordenado por puntos</small>
+            </div>
+
+        </div>
+
+
+        <div class="dato-hero">
+
+            <i class="fa-solid fa-futbol icono-hero"></i>
+
+            <div>
+                <strong>Fútbol amateur</strong>
+                <br>
+                <small>Competí y mejorá</small>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     CONTENIDO
+     ========================= -->
+
+<div class="container-fluid contenido-ranking">
+
+    <div class="row">
+
+
+        <!-- =========================
+             CONTENIDO PRINCIPAL
+             ========================= -->
+
+        <div class="col-lg-8">
+
+
+
+
+
+            <!-- =========================
+                 FILTROS
+                 ========================= -->
+
+            <form th:action="@{/ranking}" method="GET">
+
+                <div class="filtros">
+
+
+                    <!-- NIVEL -->
+
+                    <div class="filtro">
+
+                        <span>Nivel</span>
+
+                        <select name="nivel"
+                                onchange="enviarFiltroRanking(this)">
+
+                            <option value=""
+                                    th:selected="${nivelSeleccionado == null or nivelSeleccionado == ''}">
+                                Todos los niveles
+                            </option>
+
+                            <option value="SS"
+                                    th:selected="${nivelSeleccionado == 'SS'}">
+                                SS
+                            </option>
+
+                            <option value="S"
+                                    th:selected="${nivelSeleccionado == 'S'}">
+                                S
+                            </option>
+
+                            <option value="A"
+                                    th:selected="${nivelSeleccionado == 'A'}">
+                                A
+                            </option>
+
+                            <option value="B"
+                                    th:selected="${nivelSeleccionado == 'B'}">
+                                B
+                            </option>
+
+                            <option value="C"
+                                    th:selected="${nivelSeleccionado == 'C'}">
+                                C
+                            </option>
+
+                            <option value="D"
+                                    th:selected="${nivelSeleccionado == 'D'}">
+                                D
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- POSICIÓN -->
+
+                    <div class="filtro">
+
+                        <span>Posición</span>
+
+                        <select name="posicion"
+                                onchange="enviarFiltroRanking(this)">
+
+                            <option value=""
+                                    th:selected="${posicionSeleccionada == null or posicionSeleccionada == ''}">
+                                Todas las posiciones
+                            </option>
+
+                            <option value="Arquero"
+                                    th:selected="${posicionSeleccionada == 'Arquero'}">
+                                Arquero
+                            </option>
+
+                            <option value="Defensor"
+                                    th:selected="${posicionSeleccionada == 'Defensor'}">
+                                Defensor
+                            </option>
+
+                            <option value="Mediocampista"
+                                    th:selected="${posicionSeleccionada == 'Mediocampista'}">
+                                Mediocampista
+                            </option>
+
+                            <option value="Delantero"
+                                    th:selected="${posicionSeleccionada == 'Delantero'}">
+                                Delantero
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- RANGO -->
+
+                    <div class="filtro">
+
+                        <span>Rango</span>
+
+                        <select name="rango"
+                                onchange="enviarFiltroRanking(this)">
+
+                            <option value=""
+                                    th:selected="${rangoSeleccionado == null or rangoSeleccionado == ''}">
+                                Todos los rangos
+                            </option>
+
+                            <option value="principiante"
+                                    th:selected="${rangoSeleccionado == 'principiante'}">
+                                Principiante (C - D)
+                            </option>
+
+                            <option value="intermedio"
+                                    th:selected="${rangoSeleccionado == 'intermedio'}">
+                                Intermedio (B - A)
+                            </option>
+
+                            <option value="avanzado"
+                                    th:selected="${rangoSeleccionado == 'avanzado'}">
+                                Avanzado (S - SS)
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- VISTA -->
+
+                    <div class="filtro">
+
+                        <span>Vista</span>
+
+                        <select name="vista"
+                                onchange="enviarFiltroRanking(this)">
+
+                            <option value="general"
+                                    th:selected="${vistaSeleccionada == null
+                         or vistaSeleccionada == ''
+                         or vistaSeleccionada == 'general'}">
+                                General
+                            </option>
+
+                            <option value="amigos"
+                                    th:selected="${vistaSeleccionada == 'amigos'}">
+                                Amigos
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+
+            <!-- =========================
+                 SI HAY JUGADORES
+                 ========================= -->
+
+            <div th:if="${ranking != null and !ranking.isEmpty()}">
+
+
+                <!-- =========================
+                     PODIO
+                     ========================= -->
+
+                <div class="podio">
+
+
+                    <!-- SEGUNDO -->
+
+                    <div class="podio-card segundo"
+                         th:if="${ranking.size() > 1}">
+
+                        <div class="medalla segundo-puesto">
+
+                            <i class="fa-solid fa-medal"></i>
+
+                        </div>
+
+
+                        <div class="avatar" style="overflow: hidden;">
+
+                            <img th:if="${ranking[1].foto != null and !ranking[1].foto.isEmpty()}"
+                                 th:src="@{'/' + ${ranking[1].foto}}"
+                                 th:style="'width:100%; height:100%; object-fit:cover; object-position:' +
+                   ${ranking[1].fotoPosicionX} + '% ' +
+                   ${ranking[1].fotoPosicionY} + '%;'"
+                                 alt="Foto de perfil">
+
+                            <span th:unless="${ranking[1].foto != null and !ranking[1].foto.isEmpty()}">
+        ⚽
+    </span>
+
+                        </div>
+
+
+                        <div class="nombre-podio"
+                             th:text="${ranking[1].nombre}">
+
+                            Jugador
+
+                        </div>
+
+
+                        <!-- POSICIÓN DEL JUGADOR -->
+
+                        <div class="posicion-podio"
+                             th:text="${ranking[1].posicion1 != null and ranking[1].posicion1 != '' ? ranking[1].posicion1 : 'Sin posición'}">
+
+                            Posición
+
+                        </div>
+
+
+                        <div class="puntos-podio">
+
+                            <span th:text="${ranking[1].puntos}">
+                                0
+                            </span>
+
+                            pts
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PRIMERO -->
+
+                    <div class="podio-card primero"
+                         th:if="${ranking.size() > 0}">
+
+                        <div class="medalla primer-puesto">
+
+                            <i class="fa-solid fa-crown"></i>
+
+                        </div>
+
+
+                        <div class="avatar" style="overflow: hidden;">
+
+                            <img th:if="${ranking[0].foto != null and !ranking[0].foto.isEmpty()}"
+                                 th:src="@{'/' + ${ranking[0].foto}}"
+                                 th:style="'width:100%; height:100%; object-fit:cover; object-position:' +
+                   ${ranking[0].fotoPosicionX} + '% ' +
+                   ${ranking[0].fotoPosicionY} + '%;'"
+                                 alt="Foto de perfil">
+
+                            <span th:unless="${ranking[0].foto != null and !ranking[0].foto.isEmpty()}">
+        ⚽
+    </span>
+
+                        </div>
+
+
+                        <div class="nombre-podio"
+                             th:text="${ranking[0].nombre}">
+
+                            Jugador
+
+                        </div>
+
+
+                        <!-- POSICIÓN DEL JUGADOR -->
+
+                        <div class="posicion-podio"
+                             th:text="${ranking[0].posicion1 != null and ranking[0].posicion1 != '' ? ranking[0].posicion1 : 'Sin posición'}">
+
+                            Posición
+
+                        </div>
+
+
+                        <div class="puntos-podio">
+
+                            <span th:text="${ranking[0].puntos}">
+                                0
+                            </span>
+
+                            pts
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- TERCERO -->
+
+                    <div class="podio-card tercero"
+                         th:if="${ranking.size() > 2}">
+
+                        <div class="medalla tercer-puesto">
+
+                            <i class="fa-solid fa-medal"></i>
+
+                        </div>
+
+
+                        <div class="avatar" style="overflow: hidden;">
+
+                            <img th:if="${ranking[2].foto != null and !ranking[2].foto.isEmpty()}"
+                                 th:src="@{'/' + ${ranking[2].foto}}"
+                                 th:style="'width:100%; height:100%; object-fit:cover; object-position:' +
+                   ${ranking[2].fotoPosicionX} + '% ' +
+                   ${ranking[2].fotoPosicionY} + '%;'"
+                                 alt="Foto de perfil">
+
+                            <span th:unless="${ranking[2].foto != null and !ranking[2].foto.isEmpty()}">
+        ⚽
+    </span>
+
+                        </div>
+
+
+                        <div class="nombre-podio"
+                             th:text="${ranking[2].nombre}">
+
+                            Jugador
+
+                        </div>
+
+
+                        <!-- POSICIÓN DEL JUGADOR -->
+
+                        <div class="posicion-podio"
+                             th:text="${ranking[2].posicion1 != null and ranking[2].posicion1 != '' ? ranking[2].posicion1 : 'Sin posición'}">
+
+                            Posición
+
+                        </div>
+
+
+                        <div class="puntos-podio">
+
+                            <span th:text="${ranking[2].puntos}">
+                                0
+                            </span>
+
+                            pts
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =========================
+                     TABLA DEL RANKING
+                     ========================= -->
+
+                <div class="tabla-ranking">
+
+                    <table class="table table-hover">
+
+                        <thead>
+
+                        <tr>
+
+                            <!-- POSICIÓN EN EL RANKING -->
+
+                            <th>#</th>
+
+
+                            <th>
+                                Jugador
+                            </th>
+
+
+                            <!-- POSICIÓN DE FÚTBOL -->
+
+                            <th>
+                                Posición
+                            </th>
+
+
+                            <th>
+                                Puntos
+                            </th>
+
+
+                            <th>
+                                Rango
+                            </th>
+
+                        </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+
+                        <tr th:each="jugador, estado : ${ranking}">
+
+
+                            <!-- PUESTO EN EL RANKING -->
+
+                            <td class="numero-posicion"
+                                th:text="${estado.index + 1}">
+
+                                1
+
+                            </td>
+
+
+                            <!-- JUGADOR -->
+
+                            <td>
+
+                                <div class="jugador-tabla">
+
+                                    <div class="avatar-tabla" style="overflow: hidden;">
+
+                                        <img th:if="${jugador.foto != null and !jugador.foto.isEmpty()}"
+                                             th:src="@{'/' + ${jugador.foto}}"
+                                             th:style="'width:100%; height:100%; object-fit:cover; object-position:' +
+                   ${jugador.fotoPosicionX} + '% ' +
+                   ${jugador.fotoPosicionY} + '%;'"
+                                             alt="Foto de perfil">
+
+                                        <span th:unless="${jugador.foto != null and !jugador.foto.isEmpty()}">
+        ⚽
+    </span>
+
+                                    </div>
+
+
+                                    <a th:if="${jugador.usuario != null}"
+                                       th:href="@{/perfil/{id}(id=${jugador.usuario.id})}"
+                                       class="nombre-jugador-link">
+
+                                        <strong th:text="${jugador.nombre}">
+                                            Jugador
+                                        </strong>
+                                    </a>
+
+                                    <strong th:if="${jugador.usuario == null}"
+                                            th:text="${jugador.nombre}">
+                                        Jugador
+                                    </strong>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- POSICIÓN DE JUEGO -->
+
+                            <td>
+
+                                <span class="posicion-juego"
+                                      th:text="${jugador.posicion1 != null and jugador.posicion1 != '' ? jugador.posicion1 : 'Sin posición'}">
+
+                                    Sin posición
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- PUNTOS -->
+
+                            <td class="puntos-tabla"
+                                th:text="${jugador.puntos}">
+
+                                0
+
+                            </td>
+
+
+                            <!-- RANGO -->
+
+                            <td>
+
+
+                                <span class="letra-rango rango-ss"
+                                      th:if="${jugador.puntos >= 110}">
+
+                                    SS
+
+                                </span>
+
+
+                                <span class="letra-rango rango-s"
+                                      th:if="${jugador.puntos >= 80 and jugador.puntos < 110}">
+
+                                    S
+
+                                </span>
+
+
+                                <span class="letra-rango rango-a"
+                                      th:if="${jugador.puntos >= 50 and jugador.puntos < 80}">
+
+                                    A
+
+                                </span>
+
+
+                                <span class="letra-rango rango-b"
+                                      th:if="${jugador.puntos >= 30 and jugador.puntos < 50}">
+
+                                    B
+
+                                </span>
+
+
+                                <span class="letra-rango rango-c"
+                                      th:if="${jugador.puntos >= 10 and jugador.puntos < 30}">
+
+                                    C
+
+                                </span>
+
+
+                                <span class="letra-rango rango-d"
+                                      th:if="${jugador.puntos < 10}">
+
+                                    D
+
+                                </span>
+
+
+                            </td>
+
+
+                        </tr>
+
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 SIN JUGADORES
+                 ========================= -->
+
+            <div class="ranking-vacio"
+                 th:if="${ranking == null or ranking.isEmpty()}">
+
+                <h3>
+                     Todavía no hay jugadores en el ranking
+                </h3>
+
+                <p>
+                    Cuando haya jugadores registrados aparecerán acá.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================
+             PANEL DERECHO
+             ========================= -->
+
+        <div class="col-lg-4 panel-lateral">
+
+
+            <!-- RANKING GENERAL -->
+
+            <div class="tarjeta-posicion">
+
+                <h5>
+
+                    <i class="fa-solid fa-trophy"></i>
+
+                    Ranking general
+
+                </h5>
+
+
+                <p>
+
+                    El jugador con mayor cantidad de puntos ocupa
+                    el primer puesto.
+
+                </p>
+
+
+                <div th:if="${ranking != null and !ranking.isEmpty()}">
+
+
+                    <span class="posicion-destacada">
+                        #1
+                    </span>
+
+
+                    <strong th:text="${ranking[0].nombre}">
+                        Jugador
+                    </strong>
+
+
+                    <br>
+
+
+                    <!-- POSICIÓN DEL PRIMERO -->
+
+                    <span th:text="${ranking[0].posicion1 != null and ranking[0].posicion1 != '' ? ranking[0].posicion1 : 'Sin posición'}">
+
+                        Posición
+
+                    </span>
+
+
+                    <br>
+
+
+                    <strong>
+
+                        <span th:text="${ranking[0].puntos}">
+                            0
+                        </span>
+
+                        puntos
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 RANGOS
+                 ========================= -->
+
+            <div class="rangos">
+
+                <h5>
+
+                    <i class="fa-solid fa-ranking-star"></i>
+
+                    Rangos de puntos
+
+                </h5>
+
+
+                <!-- D -->
+
+                <div class="rango">
+
+                    <span class="letra-rango rango-d">
+                        D
+                    </span>
+
+                    <span>
+                        0 - 9
+                    </span>
+
+                    <span>
+                        Jugador inicial
+                    </span>
+
+                </div>
+
+
+                <!-- C -->
+
+                <div class="rango">
+
+                    <span class="letra-rango rango-c">
+                        C
+                    </span>
+
+                    <span>
+                        10 - 29
+                    </span>
+
+                    <span>
+                        En crecimiento
+                    </span>
+
+                </div>
+
+
+                <!-- B -->
+
+                <div class="rango">
+
+                    <span class="letra-rango rango-b">
+                        B
+                    </span>
+
+                    <span>
+                        30 - 49
+                    </span>
+
+                    <span>
+                        Jugador regular
+                    </span>
+
+                </div>
+
+
+                <!-- A -->
+
+                <div class="rango">
+
+                    <span class="letra-rango rango-a">
+                        A
+                    </span>
+
+                    <span>
+                        50 - 79
+                    </span>
+
+                    <span>
+                        Jugador destacado
+                    </span>
+
+                </div>
+
+
+                <!-- S -->
+
+                <div class="rango">
+
+                    <span class="letra-rango rango-s">
+                        S
+                    </span>
+
+                    <span>
+                        80 - 109
+                    </span>
+
+                    <span>
+                        Gran jugador
+                    </span>
+
+                </div>
+
+
+                <!-- SS -->
+
+                <div class="rango">
+
+                    <span class="letra-rango rango-ss">
+                        SS
+                    </span>
+
+                    <span>
+                        110+
+                    </span>
+
+                    <span>
+                        Élite
+                    </span>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div th:replace="~{footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+
+</html>
