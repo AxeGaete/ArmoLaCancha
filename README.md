@@ -1,152 +1,150 @@
 # ⚽ ArmoLaCancha
 
-**Trabajo Práctico Integrador - Taller Web I - 2.º Cuatrimestre 2026**
+**Plataforma web para organizar partidos de fútbol amateur y conectar jugadores.**
 
-![Estado](https://img.shields.io/badge/Estado-En%20Desarrollo-blue)
-![Java](https://img.shields.io/badge/Java-25-orange)
-![Spring](https://img.shields.io/badge/Spring-6.2.19-green)
-![Hibernate](https://img.shields.io/badge/Hibernate-6.6.54-lightgrey)
-![MySQL](https://img.shields.io/badge/MySQL-9.7-blue)
-
----
-
-## 📋 Descripción
-
-Este repositorio contiene el **Trabajo Práctico Integrador** desarrollado para la materia **Taller Web I**.
-
-**ArmoLaCancha** es una aplicación web orientada a facilitar la organización de partidos de fútbol amateur.
-
-La plataforma permite registrar usuarios y jugadores, crear partidos, administrar inscripciones y canchas, organizar equipos y consultar información relacionada con los encuentros.
-
-Uno de los principales objetivos del proyecto es automatizar parte de la organización de los partidos, permitiendo distribuir jugadores entre los equipos y simplificando tareas que normalmente se realizan de forma manual.
-
-El sistema fue desarrollado utilizando una arquitectura basada en **Spring MVC**, separando la presentación, la lógica de negocio y el acceso a datos.
+[![Java](https://img.shields.io/badge/Java-25-orange)](https://www.oracle.com/java/)
+[![Spring](https://img.shields.io/badge/Spring-6.2.19-green)](https://spring.io/)
+[![Hibernate](https://img.shields.io/badge/Hibernate-6.6.54-lightgrey)](https://hibernate.org/)
+[![MySQL](https://img.shields.io/badge/MySQL-Compatible-blue)](https://www.mysql.com/)
+[![Deploy](https://img.shields.io/badge/Deploy-Render-purple)](https://render.com/)
 
 ---
 
-## ✨ Funcionalidades
+## 🌐 Demo online
 
-- ✅ Registro e inicio de sesión de usuarios.
-- ✅ Gestión de jugadores.
-- ✅ Creación y administración de partidos.
-- ✅ Inscripción de jugadores a partidos.
-- ✅ Control del cupo de jugadores.
-- ✅ Gestión de canchas.
-- ✅ Creación y organización de equipos.
-- ✅ Balanceo automático de jugadores.
-- ✅ Asignación de capitanes.
-- ✅ Consulta de estadísticas.
-- ✅ Búsqueda y filtrado de partidos.
-- ✅ Validaciones y manejo de reglas de negocio.
-- ✅ Pruebas automatizadas.
+**Aplicación:** https://armolacancha.onrender.com
 
----
+**Código fuente:** https://github.com/AxeGaete/ArmoLaCancha
 
-## 🛠️ Tecnologías Utilizadas
+ArmoLaCancha es una aplicación web diseñada para simplificar la organización de partidos de fútbol amateur. Permite conectar jugadores, crear encuentros, gestionar inscripciones y formar equipos de manera organizada.
+
+El objetivo es centralizar en una misma plataforma las tareas necesarias para organizar un partido, evitando procesos manuales y facilitando la participación de los jugadores.
+
+## ✨ Funcionalidades principales
+
+- Registro e inicio de sesión de usuarios.
+- Creación y administración de partidos.
+- Búsqueda y filtrado de encuentros disponibles.
+- Inscripción y baja de jugadores.
+- Gestión de cupos y disponibilidad de canchas.
+- Partidos públicos y privados mediante códigos de acceso.
+- Organización y balanceo automático de equipos.
+- Asignación de capitanes.
+- Sistema de amistades e invitaciones.
+- Notificaciones para los jugadores.
+- Perfiles con historial de partidos.
+- Estadísticas individuales y por encuentro.
+- Resultados y rankings de jugadores.
+- Validaciones de reglas de negocio.
+
+## 🛠️ Tecnologías utilizadas
 
 ### Backend
-
-- **Java 25**
-- **Spring 6**
-- **Hibernate**
-- **Maven**
-- **Jakarta Servlet API**
+- Java 25
+- Spring Framework 6
+- Spring MVC
+- Hibernate ORM
+- Jakarta Servlet API
+- Maven
 
 ### Frontend
+- HTML5
+- CSS3
+- JavaScript
+- Thymeleaf
+- Bootstrap 5
 
-- **HTML5**
-- **CSS3**
-- **JavaScript**
-- **Thymeleaf**
-- **Bootstrap 5**
+### Base de datos
+- MySQL
+- TiDB Cloud
 
-### Base de Datos
+### Testing y calidad de código
+- JUnit
+- Mockito
+- Hamcrest
+- Playwright
+- JaCoCo
+- PMD
+- CPD
+- Checkstyle
+- ESLint
+- Prettier
 
-- **MySQL**
-
----
-
-## 🧪 Testing y Calidad de Código
-
-El proyecto incorpora herramientas para realizar pruebas y mantener la calidad del código:
-
-- **JUnit**
-- **Mockito**
-- **Hamcrest**
-- **Playwright**
-- **PMD**
-- **CPD**
-- **Checkstyle**
-- **Prettier**
-- **ESLint**
-- **JaCoCo**
-
-Estas herramientas permiten detectar errores, controlar duplicación de código, mantener convenciones de desarrollo y medir la cobertura de los tests.
-
----
-
-## ⚙️ Herramientas y Recursos
-
-- **IntelliJ IDEA:** entorno principal de desarrollo.
-- **Git & GitHub:** control de versiones y trabajo colaborativo.
-- **Maven:** gestión de dependencias y construcción del proyecto.
-- **Jetty:** servidor utilizado para ejecutar la aplicación.
-- **Hibernate:** persistencia y manejo de entidades.
-- **MySQL:** almacenamiento de los datos.
-- **GitHub Actions:** ejecución automática de validaciones y pruebas.
-- **Docker:** disponible para levantar los servicios del proyecto mediante contenedores.
-
----
+### Herramientas e infraestructura
+- Git y GitHub
+- GitHub Actions
+- Docker
+- Jetty
+- Render
 
 ## 🏗️ Arquitectura
 
-El proyecto utiliza una arquitectura basada en **MVC (Model - View - Controller)**.
+La aplicación utiliza una arquitectura basada en MVC (Model - View - Controller), con separación de responsabilidades entre las distintas capas.
 
 ```text
-Usuario
-   ↓
-Vista
-   ↓
-Controller
-   ↓
-Service
-   ↓
-Repository
-   ↓
-Hibernate
-   ↓
-MySQL
+                 Usuario
+                    |
+                    v
+               Presentación
+                    |
+                    v
+                Controller
+                    |
+                    v
+                 Service
+                    |
+                    v
+               Repository
+                    |
+                    v
+                 Hibernate
+                    |
+                    v
+                Base de datos
 ```
 
-Esta estructura permite separar las responsabilidades de la aplicación y mantener organizada la lógica del proyecto.
+Esta organización permite mantener separadas la interfaz, la lógica de negocio y la persistencia de datos, facilitando el mantenimiento y la evolución del sistema.
 
----
+## 🚀 Despliegue
 
-## 🚀 Ejecución del Proyecto
+La aplicación se encuentra desplegada en Render y utiliza TiDB Cloud como servicio de base de datos compatible con MySQL.
+
+La configuración de conexión se realiza mediante variables de entorno para evitar exponer credenciales dentro del código fuente.
+
+Variables necesarias:
+
+```env
+DB_HOST=
+DB_PORT=
+DB_NAME=
+DB_USER=
+DB_PASSWORD=
+```
+
+## 💻 Ejecución local
 
 ### Requisitos
 
-Para ejecutar el proyecto es necesario tener instalado:
-
-- **Java 25**
-- **Maven 3.9+**
-- **MySQL**
-
-La base de datos debe encontrarse disponible antes de iniciar la aplicación.
+- Java 25
+- Maven 3.9 o superior
+- MySQL
+- Git
 
 ### Clonar el repositorio
 
 ```bash
-git clone https://github.com/Castellanos98Alan/TP-Integrador---Taller-Web-1---2doCuatri-2026-.git
+git clone https://github.com/AxeGaete/ArmoLaCancha.git
 ```
 
-Ingresar al proyecto:
+Ingresar al directorio:
 
 ```bash
-cd TP-Integrador---Taller-Web-1---2doCuatri-2026-
+cd ArmoLaCancha
 ```
 
-### Ejecutar
+Configurar las variables de entorno correspondientes a la base de datos.
+
+### Ejecutar la aplicación
 
 ```bash
 mvn clean jetty:run
@@ -158,15 +156,15 @@ Luego ingresar desde el navegador a:
 http://localhost:8080/spring
 ```
 
----
+## 🧪 Pruebas
 
-## 🧪 Ejecutar los Tests
+Para ejecutar las pruebas automatizadas:
 
 ```bash
 mvn test
 ```
 
-Para ejecutar todas las validaciones del proyecto:
+Para ejecutar el proceso completo de verificación:
 
 ```bash
 mvn clean verify
@@ -174,33 +172,12 @@ mvn clean verify
 
 ---
 
-## ✒️ Integrantes
+## 🎯 Objetivo del proyecto
 
+ArmoLaCancha busca ofrecer una solución digital para una problemática cotidiana: organizar partidos de fútbol, encontrar jugadores y formar equipos de manera sencilla.
 
-- ## ✒️ Integrantes 
-* **[Axel Gaete](https://github.com/AxeGaete)** - *Desarrollo front-end y maquetado.*
-* **[Alan Castellanos](https://github.com/Castellanos98Alan)** - *Desarrollo front-end y maquetado.*
-* **[Tomas Canosa](https://github.com/Salvatorum)** - *Desarrollo front-end y maquetado.*
-* **[Santiago Navarro](https://github.com/santinavarro0705-oss)** - *Desarrollo front-end y maquetado.*
-* **[Juan Pablo Caldas](https://github.com/Juan-Pablo-Caldas)** - *Desarrollo front-end y maquetado.*
+El desarrollo permitió trabajar con programación orientada a objetos, arquitectura MVC, persistencia de datos, desarrollo frontend y backend, testing, control de versiones y despliegue de aplicaciones en la nube.
 
 ---
 
-## 🎓 Contexto Académico
-
-Proyecto desarrollado como **Trabajo Práctico Integrador de Taller Web I** durante el **segundo cuatrimestre de 2026**.
-
-El trabajo tiene como objetivo aplicar los conocimientos adquiridos durante la cursada sobre:
-
-- Desarrollo de aplicaciones web.
-- Programación Orientada a Objetos.
-- Arquitectura MVC.
-- Persistencia con Hibernate.
-- Bases de datos relacionales.
-- Testing.
-- Calidad de código.
-- Git y trabajo colaborativo.
-
----
-
-⚽ **ArmoLaCancha - Organizá el partido y salí a jugar.**
+**ArmoLaCancha — Organizá el partido y salí a jugar. ⚽**
